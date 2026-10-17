@@ -1,5 +1,7 @@
 # Troubleshooting
 
+[Wiki Home](Home.md) · [Architecture](Architecture.md) · [Setup](Local-Setup.md) · [Database](Database-and-Migrations.md) · [Roles](Authentication-and-Permissions.md) · [Workflows](Workflows.md) · [Deploy](Build-Deploy-Run.md) · [Troubleshooting](Troubleshooting.md) · [Contributing](Contributing-and-Testing.md)
+
 ## Application cannot connect to MySQL
 
 - Confirm MySQL is running and `DB_URL` names the reachable host, port, and `blog_db` database.
@@ -32,3 +34,15 @@ The application checks a session-bound CSRF token on state-changing requests. Us
 ## Story or category is not visible
 
 Public story listings require both `blog_status = 'live'` and `is_visible = TRUE`. A draft is not public, and an admin can hide a published story. Editors can choose only categories already present in `categories`; admins create categories from the Categories tab.
+
+## A reader cannot open `/following`
+
+That route requires the exact `user` role. The editor and admin roles are not accepted by `FollowingServlet`, even though signed-in accounts can submit story interactions and open notifications. Check the account's role rather than assuming that every signed-in role can use every reader page.
+
+## A follower did not receive a publication notice
+
+The publication notice is sent to active subscribers only when the story first changes from a non-live status to `live`. Saving an already-live story again does not generate another publication notice. The notification page displays up to 200 newest entries.
+
+## Application settings appear to be ignored
+
+`DBConnection` checks environment variables before Java system properties. Confirm the spelling and service scope of the values, then restart the Tomcat service so it starts with the updated environment. `ADMIN_EMAIL` has the same environment-first, system-property fallback behavior during registration. The shell that runs `mysql` is not the Tomcat process.

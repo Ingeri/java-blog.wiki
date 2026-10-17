@@ -1,5 +1,7 @@
 # Reader, Editor, and Admin Workflows
 
+[Wiki Home](Home.md) · [Architecture](Architecture.md) · [Setup](Local-Setup.md) · [Database](Database-and-Migrations.md) · [Roles](Authentication-and-Permissions.md) · [Workflows](Workflows.md) · [Deploy](Build-Deploy-Run.md) · [Troubleshooting](Troubleshooting.md) · [Contributing](Contributing-and-Testing.md)
+
 ## Reader
 
 1. Browse the public story list at `/posts` and open a story at `/post?slug=...`.
@@ -10,6 +12,10 @@
 
 The public story queries include only `blog_status = 'live'` and `is_visible = TRUE`; visible comments are shown on the story page. Interactions are implemented in [`PostServlet`](https://github.com/Ingeri/java-blog/blob/main/src/main/java/com/blog/controller/PostServlet.java), while follows are displayed by [`FollowingServlet`](https://github.com/Ingeri/java-blog/blob/main/src/main/java/com/blog/controller/FollowingServlet.java).
 
+Likes toggle on repeated submissions. A reader can follow an editor from a story by that editor; the follow is stored once for the reader/editor pair. The current UI and servlet provide no unfollow action. The `/following` page lists followed active editors but does not provide a story feed or follow-management controls.
+
+New comments are shown only while visible. The admin moderation screen can hide or restore them. A signed-in account may submit an empty/overlong comment POST, but the servlet ignores invalid comment text rather than saving it. The contact form accepts messages without requiring an account.
+
 ## Editor
 
 1. Sign in with an account whose role is `editor`; an admin can also open `/editor`.
@@ -19,6 +25,8 @@ The public story queries include only `blog_status = 'live'` and `is_visible = T
 5. Review story reads, likes, visible comments, recent comments, and active subscribers on the studio page.
 
 Followers are notified when a story transitions from a non-live state to live. Editing a story that is already live does not trigger that first-publication notification. See [`EditorServlet`](https://github.com/Ingeri/java-blog/blob/main/src/main/java/com/blog/controller/EditorServlet.java) and [`editor.jsp`](https://github.com/Ingeri/java-blog/blob/main/src/main/webapp/WEB-INF/views/editor.jsp).
+
+Titles are reduced to lowercase ASCII letters and digits separated by hyphens to form slugs; collisions receive a numeric suffix. The editor form requires a title, short description, and body, with limits enforced in the servlet as well as the form. Choosing an empty category leaves the story uncategorized. The dashboard queries are bounded: engagement shows up to 200 stories, recent comments up to 100, and subscribers up to 200.
 
 ## Admin
 
@@ -33,3 +41,5 @@ The `/admin` desk requires the `admin` role. It provides:
 - **Overview:** counts for users, stories, comments, and today's successful logins.
 
 Admin data and actions are handled by [`AdminServlet`](https://github.com/Ingeri/java-blog/blob/main/src/main/java/com/blog/controller/AdminServlet.java) and rendered in [`admin.jsp`](https://github.com/Ingeri/java-blog/blob/main/src/main/webapp/WEB-INF/views/admin.jsp). The admin list queries are limited to the most recent 200 rows for users, stories, comments, logins, and contact messages.
+
+Every admin change is a POST with the session CSRF token. Story and comment moderation changes visibility rather than deleting the record. Account role changes only switch between `user` and `editor`; account activation changes only non-admin accounts, and the current admin cannot alter their own account through these controls. Admins also receive application notifications for account registrations, successful logins, contact messages, story publication, likes, and comments, excluding the acting admin where applicable.

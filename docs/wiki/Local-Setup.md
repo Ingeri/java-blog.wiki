@@ -1,5 +1,7 @@
 # Local Setup and Configuration
 
+[Wiki Home](Home.md) · [Architecture](Architecture.md) · [Setup](Local-Setup.md) · [Database](Database-and-Migrations.md) · [Roles](Authentication-and-Permissions.md) · [Workflows](Workflows.md) · [Deploy](Build-Deploy-Run.md) · [Troubleshooting](Troubleshooting.md) · [Contributing](Contributing-and-Testing.md)
+
 ## Prerequisites
 
 - JDK 17
@@ -63,3 +65,9 @@ sudo systemctl restart tomcat11
 ```
 
 Service names and paths vary by operating system and Tomcat package. Configure the equivalent environment mechanism for the service that actually runs Tomcat. Never put real passwords in tracked files, wiki examples, or command history.
+
+## Database account boundaries
+
+The account that runs `db/schema.sql` needs permission to create the database and tables. The running application issues `SELECT`, `INSERT`, `UPDATE`, and `DELETE` statements against its tables; it does not create or alter the schema at startup. Use a dedicated runtime account with only the permissions needed for those operations, and use a separate privileged account for schema creation and migrations.
+
+The `mysql -u "$DB_USER" -p` command uses the shell's `DB_USER` value and prompts for the password. That shell value is independent of Tomcat's service environment. If either the database CLI or application cannot connect, first verify which process has received which settings; see [Troubleshooting](Troubleshooting.md).

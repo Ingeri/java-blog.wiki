@@ -1,5 +1,7 @@
 # Authentication, Roles, and Permissions
 
+[Wiki Home](Home.md) · [Architecture](Architecture.md) · [Setup](Local-Setup.md) · [Database](Database-and-Migrations.md) · [Roles](Authentication-and-Permissions.md) · [Workflows](Workflows.md) · [Deploy](Build-Deploy-Run.md) · [Troubleshooting](Troubleshooting.md) · [Contributing](Contributing-and-Testing.md)
+
 ## Account and session behavior
 
 Registration requires a name, syntactically valid email, and password of 8 to 128 characters. Emails are normalized to lowercase. Passwords are stored as salted PBKDF2-HMAC-SHA-256 hashes. Successful login requires an active account and a matching password; each successful sign-in is recorded in `login` with the request's remote address.
@@ -17,6 +19,10 @@ The session stores the account ID, display name, and role. Login rotates the ses
 The route guards are authoritative. In particular, `/following` requires the exact `user` role, while `/editor` permits `editor` and `admin`, and `/admin` requires `admin`. Admins can change reader/editor roles but the UI does not provide an operation to create another admin account.
 
 The configured `ADMIN_EMAIL` can bootstrap the first admin: registration with that email receives `admin` only if no admin exists. The comparison is case-insensitive. A matching email does not promote an account after an admin already exists. Other new accounts receive `user`; an admin can promote one to `editor` from the People view.
+
+After successful login or registration, the app routes `admin` to `/admin`, `editor` to `/editor`, and `user` to `/posts`. Suspended accounts are rejected at login. The role guard itself reads the role stored in the session and does not query the database on every request; therefore, an already-authenticated session should not be assumed to be revoked immediately when an administrator changes that account's status or role.
+
+There is no password-reset route in the servlet mappings and no admin UI action for granting the `admin` role to another account. Plan account recovery and administrator succession accordingly; do not assume those operations are implemented.
 
 ## Route and method access
 

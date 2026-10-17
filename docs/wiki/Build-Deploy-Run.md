@@ -1,5 +1,7 @@
 # Build, Deploy, and Run
 
+[Wiki Home](Home.md) · [Architecture](Architecture.md) · [Setup](Local-Setup.md) · [Database](Database-and-Migrations.md) · [Roles](Authentication-and-Permissions.md) · [Workflows](Workflows.md) · [Deploy](Build-Deploy-Run.md) · [Troubleshooting](Troubleshooting.md) · [Contributing](Contributing-and-Testing.md)
+
 ## Build
 
 From the source repository root, with JDK 17 and Maven installed:
@@ -32,3 +34,13 @@ http://localhost:8080/java-blog/
 ```
 
 The welcome-file list sends the root context request to `/posts`. Verify that the Tomcat service has the database settings and that MySQL is reachable from the service host. The app does not run schema migrations at startup.
+
+## Deployment checklist
+
+1. Build the WAR from the application source checkout and confirm `target/java-blog.war` exists.
+2. Create a fresh database from `db/schema.sql`, or back up and migrate an existing database using only its unapplied migrations.
+3. Configure `DB_URL`, `DB_USER`, `DB_PASSWORD`, and (before first-admin registration) `ADMIN_EMAIL` in the Tomcat service environment.
+4. Copy the WAR to the target Tomcat installation's webapps directory and restart the matching service.
+5. Open the context URL and check a public page; then sign in with a role appropriate for any protected workflow being verified.
+
+This is a manual deployment sequence, not a checked-in deployment script. The repository does not specify TLS termination, reverse-proxy configuration, production service hardening, or a universal Tomcat installation path.
